@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Advanced Control Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-brands fa-discord"></i>
+                <span>WH-CONTROL</span>
+            </div>
+            <nav>
+                <button class="nav-btn active" onclick="switchTab('message')"><i class="fa-solid fa-comment"></i> Mesaj</button>
+                <button class="nav-btn" onclick="switchTab('embed')"><i class="fa-solid fa-layer-group"></i> Embed</button>
+                <button class="nav-btn" onclick="switchTab('file')"><i class="fa-solid fa-file-upload"></i> Dosya</button>
+                <button class="nav-btn danger" onclick="switchTab('spam')"><i class="fa-solid fa-bug"></i> Spammer</button>
+                <button class="nav-btn danger-dark" onclick="switchTab('delete')"><i class="fa-solid fa-trash"></i> Silici</button>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <div class="header">
+                <input type="password" id="webhookUrl" placeholder="Discord Webhook URL Buraya Yapıştırın..." autocomplete="off">
+            </div>
+
+            <div id="tab-message" class="panel active">
+                <h2>Normal Mesaj Gönder</h2>
+                <div class="form-group">
+                    <input type="text" id="msgUsername" placeholder="Bot İsmi (Opsiyonel)">
+                    <input type="text" id="msgAvatar" placeholder="Avatar URL (Opsiyonel)">
+                    <textarea id="msgContent" placeholder="Mesajınızı buraya yazın..."></textarea>
+                    <button onclick="sendMessage()" class="action-btn">Gönder</button>
+                </div>
+            </div>
+
+            <div id="tab-embed" class="panel">
+                <h2>Embed Oluşturucu</h2>
+                <div class="form-group">
+                    <input type="text" id="embUsername" placeholder="Bot İsmi">
+                    <div class="row">
+                        <input type="color" id="embColor" value="#5865F2">
+                        <input type="text" id="embTitle" placeholder="Embed Başlığı">
+                    </div>
+                    <textarea id="embDesc" placeholder="Embed Açıklaması..."></textarea>
+                    <input type="text" id="embFooter" placeholder="Alt Bilgi (Footer)">
+                    <input type="text" id="embImage" placeholder="Resim URL (Büyük Resim)">
+                    <input type="text" id="embThumb" placeholder="Thumbnail URL (Küçük Resim)">
+                    <button onclick="sendEmbed()" class="action-btn">Embed Gönder</button>
+                </div>
+            </div>
+
+            <div id="tab-file" class="panel">
+                <h2>Dosya Yükleyici</h2>
+                <div class="upload-area">
+                    <input type="file" id="fileInput">
+                    <p>Dosyayı sürükleyin veya seçin</p>
+                </div>
+                <button onclick="sendFile()" class="action-btn">Yükle ve Gönder</button>
+            </div>
+
+            <div id="tab-spam" class="panel">
+                <h2>Webhook Spammer</h2>
+                <div class="warning-box">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Bu özellik webhook'u rate-limit'e sokabilir.
+                </div>
+                <div class="form-group">
+                    <input type="text" id="spamContent" placeholder="Spamlanacak Mesaj">
+                    <input type="number" id="spamCount" placeholder="Adet (Örn: 20)" value="10">
+                    <div class="row">
+                        <button onclick="startSpam()" class="action-btn danger">Başlat</button>
+                        <button onclick="stopSpam()" class="action-btn stop">Durdur</button>
+                    </div>
+                    <p id="spamStatus">Hazır</p>
+                </div>
+            </div>
+
+            <div id="tab-delete" class="panel">
+                <h2>Webhook Silici</h2>
+                <div class="danger-zone">
+                    <p>Bu işlem geri alınamaz. Webhook kalıcı olarak silinir.</p>
+                    <button onclick="deleteWebhook()" class="delete-confirm-btn">WEBHOOK'U SİL</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
