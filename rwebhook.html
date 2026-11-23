@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RwebHook</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%235865f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2'/%3E%3Cpath d='m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06'/%3E%3Cpath d='m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#1e1f22;--panel:#2b2d31;--field:#1e1f22;--line:#3f4147;--text:#f2f3f5;--mute:#949ba4;--accent:#5865f2;--accent2:#4752c4;--ok:#23a55a;--bad:#f23f43;--warn:#f0b232}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;min-height:100vh}
+nav{width:220px;background:var(--panel);padding:20px 12px;flex-shrink:0;position:sticky;top:0;height:100vh}
+nav h1{font-size:17px;margin:0 8px 18px;display:flex;align-items:center;gap:8px}
+nav h1 .logo{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--mute);padding:9px 12px;border-radius:6px;font:inherit;cursor:pointer}
+nav button:hover{background:#35373c;color:var(--text)}
+nav button.on{background:#404249;color:var(--text)}
+main{flex:1;padding:32px;max-width:960px;min-width:0}
+section{display:none}section.on{display:block}
+h2{margin:0 0 4px;font-size:22px}
+.sub{color:var(--mute);margin:0 0 22px}
+label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+input,textarea,select{width:100%;background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:9px 11px;font:inherit}
+input[type=color]{padding:2px;height:38px}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical;min-height:90px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:#4e5058}.btn.ghost:hover{background:#6d6f78}
+.btn.danger{background:var(--bad)}.btn.danger:hover{background:#c93b3e}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.out{margin-top:18px;background:var(--panel);border-radius:8px;overflow:hidden}
+.res{display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.res:last-child{border:0}
+.res code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.tag{padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+.ok{background:#23a55a33;color:#57d98a}.bad{background:#f23f4333;color:#ff7b7e}.wait{background:#f0b23233;color:var(--warn)}
+.stats{color:var(--mute);font-size:13px;margin-top:12px}
+.card{margin-top:18px;background:var(--panel);border-radius:8px;padding:16px;display:flex;gap:14px;align-items:center}
+.card img{width:56px;height:56px;border-radius:50%;background:#444}
+.card dl{margin:0;font-size:13px;color:var(--mute)}.card dt{display:inline}.card dd{display:inline;margin:0 14px 0 4px;color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.preview{background:#313338;border-radius:8px;padding:16px;position:sticky;top:20px;align-self:start}
+.msg{display:flex;gap:12px}
+.msg>img{width:40px;height:40px;border-radius:50%;background:#555;flex-shrink:0}
+.msg b{font-size:15px}.msg .bot{background:var(--accent);font-size:10px;padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:middle}
+.pc{white-space:pre-wrap;word-break:break-word;margin:2px 0 6px}
+.emb{display:grid;background:#2b2d31;border-left:4px solid var(--accent);border-radius:4px;padding:10px 14px;max-width:440px;gap:6px;position:relative}
+.emb .a{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}.emb .a img{width:22px;height:22px;border-radius:50%}
+.emb .t{font-weight:700}.emb .d{white-space:pre-wrap;font-size:14px;word-break:break-word}
+.emb .f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.emb .f div{font-size:13px}.emb .f b{display:block;font-size:13px}.emb .f .full{grid-column:1/-1}
+.emb .im{max-width:100%;border-radius:4px}.emb .th{position:absolute;top:10px;right:10px;width:64px;border-radius:4px}
+.emb .ft{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}.emb .ft img{width:18px;height:18px;border-radius:50%}
+.fld{display:grid;grid-template-columns:1fr 1.6fr auto auto;gap:8px;margin-top:8px;align-items:center}
+.fld label{margin:0;display:flex;gap:4px;align-items:center;font-weight:400}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:8px;display:none}
+@media(max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px;padding:12px}nav h1{width:100%;margin-bottom:6px}nav button{width:auto}main{padding:20px}.row,.grid2{grid-template-columns:1fr}.fld{grid-template-columns:1fr 1fr}}
+nav button svg{flex-shrink:0}
+.gh{display:inline-flex;align-items:center;gap:10px;background:#f2f3f5;color:#1e1f22;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:6px}
+.gh:hover{background:#fff}
+.cred{background:var(--panel);border-radius:8px;padding:24px;max-width:520px}
+.cred h3{margin:0 0 4px;font-size:18px}.cred p{margin:0 0 18px;color:var(--mute)}
+.cred ul{margin:18px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<nav>
+  <h1><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></svg></span>RwebHook</h1>
+  <button data-t="check" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Check webhook</button>
+  <button data-t="send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Send message</button>
+  <button data-t="embed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Embed editor</button>
+  <button data-t="bcheck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>Bulk check</button>
+  <button data-t="bsend"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="13" x="6" y="4" rx="2"/><path d="m22 7-7.1 3.78c-.57.3-1.23.3-1.8 0L6 7"/><path d="M2 8v11c0 1.1.9 2 2 2h14"/></svg>Bulk send</button>
+  <button data-t="del"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>Delete webhooks</button>
+  <button data-t="credits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Credits</button>
+</nav>
+<main>
+
+<section id="check" class="on">
+  <h2>Check webhook</h2><p class="sub">See if a webhook is valid and which channel it belongs to.</p>
+  <label>Webhook URL</label><input id="c-url" placeholder="https://discord.com/api/webhooks/…">
+  <div class="btns"><button class="btn" id="c-go">Check</button></div>
+  <div id="c-out"></div>
+</section>
+
+<section id="send">
+  <h2>Send message</h2><p class="sub">Post a plain message through a webhook.</p>
+  <label>Webhook URL</label><input id="s-url" placeholder="https://discord.com/api/webhooks/…">
+  <div class="row"><div><label>Username (optional)</label><input id="s-user"></div><div><label>Avatar URL (optional)</label><input id="s-av"></div></div>
+  <label>Message</label><textarea id="s-msg" placeholder="Hello world"></textarea>
+  <div class="btns"><button class="btn" id="s-go">Send message</button><span id="s-st" class="stats"></span></div>
+</section>
+
+<section id="embed">
+  <h2>Embed editor</h2><p class="sub">Design an embed with a live preview, then send it.</p>
+  <div class="grid2">
+    <div>
+      <label>Webhook URL</label><input id="e-url" placeholder="https://discord.com/api/webhooks/…">
+      <div class="row"><div><label>Username</label><input id="e-user"></div><div><label>Avatar URL</label><input id="e-av"></div></div>
+      <label>Message content</label><input id="e-content">
+      <div class="row"><div><label>Title</label><input id="e-title"></div><div><label>Title link</label><input id="e-link"></div></div>
+      <label>Description</label><textarea id="e-desc"></textarea>
+      <div class="row"><div><label>Color</label><input type="color" id="e-color" value="#5865f2"></div><div><label>Timestamp</label><select id="e-ts"><option value="">None</option><option value="1">Now</option></select></div></div>
+      <div class="row"><div><label>Author name</label><input id="e-an"></div><div><label>Author icon URL</label><input id="e-ai"></div></div>
+      <div class="row"><div><label>Image URL</label><input id="e-img"></div><div><label>Thumbnail URL</label><input id="e-th"></div></div>
+      <div class="row"><div><label>Footer text</label><input id="e-ft"></div><div><label>Footer icon URL</label><input id="e-fi"></div></div>
+      <label>Fields</label><div id="e-fields"></div>
+      <div class="btns"><button class="btn ghost" id="e-addf">Add field</button></div>
+      <div class="btns"><button class="btn" id="e-go">Send embed</button><button class="btn ghost" id="e-copy">Copy JSON</button><span id="e-st" class="stats"></span></div>
+    </div>
+    <div class="preview"><div class="msg"><img id="p-av" alt=""><div style="min-width:0"><b id="p-name">Webhook</b><span class="bot">APP</span><div class="pc" id="p-content"></div><div class="emb" id="p-emb"></div></div></div></div>
+  </div>
+</section>
+
+<section id="bcheck">
+  <h2>Bulk check</h2><p class="sub">Paste one webhook URL per line to find out which still work.</p>
+  <label>Webhook URLs</label><textarea id="bc-urls" rows="7"></textarea>
+  <div class="btns"><button class="btn" id="bc-go">Check all</button><button class="btn ghost" id="bc-copy">Copy valid URLs</button></div>
+  <div class="stats" id="bc-st"></div><div class="out" id="bc-out" hidden></div>
+</section>
+
+<section id="bsend">
+  <h2>Bulk send</h2><p class="sub">Send the same message to many webhooks.</p>
+  <label>Webhook URLs (one per line)</label><textarea id="bs-urls" rows="5"></textarea>
+  <label>Message</label><textarea id="bs-msg" rows="3"></textarea>
+  <div class="row"><div><label>Username (optional)</label><input id="bs-user"></div><div><label>Delay between sends (ms)</label><input id="bs-delay" type="number" value="600" min="0"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="bs-emb"> Include the embed from the Embed editor</label>
+  <div class="btns"><button class="btn" id="bs-go">Send to all</button></div>
+  <div class="stats" id="bs-st"></div><div class="out" id="bs-out" hidden></div>
+</section>
+
+<section id="del">
+  <h2>Delete webhooks</h2><p class="sub">Permanently delete webhooks. This cannot be undone.</p>
+  <label>Webhook URLs (one per line)</label><textarea id="d-urls" rows="6"></textarea>
+  <div class="btns"><button class="btn danger" id="d-go">Delete webhooks</button></div>
+  <div class="stats" id="d-st"></div><div class="out" id="d-out" hidden></div>
+</section>
+
+<section id="credits">
+  <h2>Credits</h2><p class="sub">The people behind RwebHook.</p>
+  <div class="cred">
+    <h3>Made by exsarorrayzer</h3>
+    <p>Designed and built RwebHook, a simple control panel for Discord webhooks.</p>
+    <a class="gh" href="https://github.com/exsarorrayzer" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>github.com/exsarorrayzer</a>
+    <ul><li>Icons by Lucide and Simple Icons</li><li>Runs fully in your browser. Nothing is stored or sent anywhere except to Discord.</li></ul>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)};
+const norm=u=>u.trim().replace(/^https?:\/\/(?:ptb\.|canary\.)?discordapp\.com/,'https://discord.com').replace(/\?.*$/,'');
+const valid=u=>/^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api(?:\/v\d+)?\/webhooks\/\d+\/[\w-]+$/.test(u);
+const lines=t=>[...new Set(t.split('\n').map(norm).filter(Boolean))];
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.t).classList.add('on')});
+
+// Discord request with rate-limit retry
+async function dc(url,opts={},retries=3){
+  if(!valid(url))return{ok:false,status:0,data:{message:'Not a valid webhook URL'}};
+  try{
+    const r=await fetch(url,opts);
+    if(r.status===429&&retries>0){const j=await r.json().catch(()=>({}));await sleep((j.retry_after||1)*1000+100);return dc(url,opts,retries-1)}
+    const data=r.status===204?{}:await r.json().catch(()=>({}));
+    return{ok:r.ok,status:r.status,data};
+  }catch(e){return{ok:false,status:0,data:{message:'Network error — open this file from your computer, not a hosted page'}}}
+}
+const post=(url,body)=>dc(url+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>v===''||v==null?undefined:v));
+
+// Row rendering for batch tools
+function row(out,url,label,cls,text){
+  const d=document.createElement('div');d.className='res';
+  d.innerHTML='<span class="tag '+cls+'"></span><code></code><span></span>';
+  d.children[0].textContent=label;d.children[1].textContent=url;d.children[2].textContent=text||'';
+  out.appendChild(d);return d;
+}
+function setRow(d,label,cls,text){d.children[0].className='tag '+cls;d.children[0].textContent=label;d.children[2].textContent=text||''}
+async function batch({urls,out,st,fn,delay=0,verb}){
+  if(!urls.length)return toast('Add at least one webhook URL');
+  out.hidden=false;out.innerHTML='';let ok=0,bad=0;
+  const rows=urls.map(u=>row(out,u,'Waiting','wait'));
+  for(let i=0;i<urls.length;i++){
+    const r=await fn(urls[i]);
+    if(r.ok){ok++;setRow(rows[i],verb[0],'ok')}else{bad++;setRow(rows[i],verb[1],'bad',r.data.message||('HTTP '+r.status))}
+    st.textContent=(i+1)+' of '+urls.length+' done — '+ok+' succeeded, '+bad+' failed';
+    if(delay&&i<urls.length-1)await sleep(delay);
+  }
+}
+
+// Check
+$('c-go').onclick=async()=>{
+  const u=norm($('c-url').value),o=$('c-out');o.innerHTML='';
+  const r=await dc(u);
+  if(!r.ok){o.innerHTML='<div class="card"><span class="tag bad">Invalid</span><span></span></div>';o.querySelector('span:last-child').textContent=r.data.message||('HTTP '+r.status);return}
+  const d=r.data,av=d.avatar?`https://cdn.discordapp.com/avatars/${d.id}/${d.avatar}.png`:'';
+  o.innerHTML='<div class="card"><img alt=""><dl></dl></div>';
+  o.querySelector('img').src=av;
+  const dl=o.querySelector('dl');
+  [['Status','Valid'],['Name',d.name],['Channel ID',d.channel_id],['Server ID',d.guild_id],['Webhook ID',d.id]].forEach(([k,v])=>{
+    const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k+':';b.textContent=v||'—';dl.append(a,b,document.createElement('br'))});
+};
+
+// Send
+$('s-go').onclick=async()=>{
+  const body=clean({content:$('s-msg').value,username:$('s-user').value,avatar_url:$('s-av').value});
+  if(!body.content)return toast('Write a message first');
+  $('s-st').textContent='Sending…';
+  const r=await post(norm($('s-url').value),body);
+  $('s-st').textContent=r.ok?'Message sent':'Failed: '+(r.data.message||r.status);
+};
+
+// Embed editor
+const fields=[];
+function renderFields(){
+  const box=$('e-fields');box.innerHTML='';
+  fields.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='fld';
+    d.innerHTML='<input placeholder="Name"><input placeholder="Value"><label><input type="checkbox"> Inline</label><button class="btn ghost" style="padding:6px 10px">Remove</button>';
+    const [n,v,l,x]=d.children;n.value=f.name;v.value=f.value;l.firstChild.checked=f.inline;
+    n.oninput=()=>{f.name=n.value;preview()};v.oninput=()=>{f.value=v.value;preview()};
+    l.firstChild.onchange=()=>{f.inline=l.firstChild.checked;preview()};
+    x.onclick=()=>{fields.splice(i,1);renderFields();preview()};
+    box.appendChild(d)});
+}
+$('e-addf').onclick=()=>{if(fields.length>=25)return toast('Discord allows 25 fields');fields.push({name:'',value:'',inline:true});renderFields()};
+function embedObj(){
+  const g=id=>$(id).value.trim();
+  const e={title:g('e-title'),url:g('e-link'),description:$('e-desc').value,color:parseInt($('e-color').value.slice(1),16),
+    author:g('e-an')?{name:g('e-an'),icon_url:g('e-ai')}:undefined,
+    image:g('e-img')?{url:g('e-img')}:undefined,thumbnail:g('e-th')?{url:g('e-th')}:undefined,
+    footer:g('e-ft')?{text:g('e-ft'),icon_url:g('e-fi')}:undefined,
+    fields:fields.filter(f=>f.name&&f.value),timestamp:$('e-ts').value?new Date().toISOString():undefined};
+  if(!e.fields.length)delete e.fields;
+  return clean(e);
+}
+function payload(){return clean({content:$('e-content').value,username:$('e-user').value,avatar_url:$('e-av').value,embeds:[embedObj()]})}
+function preview(){
+  $('p-name').textContent=$('e-user').value||'Webhook';
+  $('p-av').src=$('e-av').value||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#5865f2"/></svg>');
+  $('p-content').textContent=$('e-content').value;
+  const e=embedObj(),p=$('p-emb'),mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
+  p.innerHTML='';p.style.borderLeftColor=$('e-color').value;
+  if(e.author){const a=mk('div','a');if(e.author.icon_url){const i=mk('img');i.src=e.author.icon_url;a.append(i)}a.append(e.author.name);p.append(a)}
+  if(e.title)p.append(mk('div','t',e.title));
+  if(e.description)p.append(mk('div','d',e.description));
+  if(e.fields){const f=mk('div','f');e.fields.forEach(x=>{const d=mk('div',x.inline?'':'full');d.append(mk('b','',x.name),x.value);f.append(d)});p.append(f)}
+  if(e.image){const i=mk('img','im');i.src=e.image.url;p.append(i)}
+  if(e.thumbnail){const i=mk('img','th');i.src=e.thumbnail.url;p.append(i)}
+  if(e.footer||e.timestamp){const f=mk('div','ft');if(e.footer?.icon_url){const i=mk('img');i.src=e.footer.icon_url;f.append(i)}
+    f.append([e.footer?.text,e.timestamp?new Date().toLocaleString():''].filter(Boolean).join(' • '));p.append(f)}
+  p.style.display=p.children.length?'grid':'none';
+}
+document.querySelectorAll('#embed input,#embed textarea,#embed select').forEach(i=>i.addEventListener('input',preview));
+$('e-go').onclick=async()=>{
+  $('e-st').textContent='Sending…';
+  const r=await post(norm($('e-url').value),payload());
+  $('e-st').textContent=r.ok?'Embed sent':'Failed: '+(r.data.message||r.status);
+};
+$('e-copy').onclick=()=>navigator.clipboard.writeText(JSON.stringify(payload(),null,2)).then(()=>toast('JSON copied'),()=>toast('Copy blocked by browser'));
+preview();
+
+// Bulk check
+let goodUrls=[];
+$('bc-go').onclick=async()=>{
+  goodUrls=[];
+  await batch({urls:lines($('bc-urls').value),out:$('bc-out'),st:$('bc-st'),verb:['Valid','Invalid'],delay:250,
+    fn:async u=>{const r=await dc(u);if(r.ok)goodUrls.push(u);return r}});
+};
+$('bc-copy').onclick=()=>goodUrls.length?navigator.clipboard.writeText(goodUrls.join('\n')).then(()=>toast(goodUrls.length+' valid URLs copied')):toast('No valid URLs yet');
+
+// Bulk send
+$('bs-go').onclick=async()=>{
+  const body=clean({content:$('bs-msg').value,username:$('bs-user').value});
+  if($('bs-emb').checked)body.embeds=[embedObj()];
+  if(!body.content&&!body.embeds)return toast('Add a message or include the embed');
+  await batch({urls:lines($('bs-urls').value),out:$('bs-out'),st:$('bs-st'),verb:['Sent','Failed'],delay:+$('bs-delay').value||0,
+    fn:u=>post(u,body)});
+};
+
+// Delete
+$('d-go').onclick=async()=>{
+  const urls=lines($('d-urls').value);
+  if(!urls.length)return toast('Add at least one webhook URL');
+  if(!confirm('Permanently delete '+urls.length+' webhook(s)? This cannot be undone.'))return;
+  await batch({urls,out:$('d-out'),st:$('d-st'),verb:['Deleted','Failed'],delay:400,fn:u=>dc(u,{method:'DELETE'})});
+};
+</script>
+</body>
+</html>
